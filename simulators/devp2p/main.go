@@ -184,13 +184,80 @@ and runs the test tool. Results from the test tool are reported as individual su
 		},
 	}
 
-	hivesim.MustRun(hivesim.New(), discv4, discv5, eth, snap, snap2, eth75)
+	eth74 := hivesim.Suite{
+		Name:        "eth74",
+		Description: "This suite tests eth/74 (EIP-8512) exchange of EIP-8288 dependency proofs.",
+		Tests: []hivesim.AnyTest{
+			hivesim.ClientTestSpec{
+				Role: "eth1",
+				Name: "client launch",
+				Description: `This test launches the client on a chain with EIP-8288 and Amsterdam active
+and runs the test tool, which has the client build blocks through the Engine API.
+Results from the test tool are reported as individual sub-tests.`,
+				Parameters: loadChainConfig(eip8512ChainDir),
+				Files: map[string]string{
+					"genesis.json": eip8512ChainDir + "/genesis.json",
+				},
+				AlwaysRun: true,
+				Run:       runRLPxTest("eth74-test"),
+			},
+			hivesim.ClientTestSpec{
+				Role: "eth1",
+				Name: "client launch without EIP-8288",
+				Description: `This test launches the client on the standard test chain, where it need not
+offer eth/74, and checks that the test tool skips rather than fails.`,
+				Parameters: forkenv,
+				Files: map[string]string{
+					"genesis.json": testChainDir + "/genesis.json",
+					"chain.rlp":    testChainDir + "/chain.rlp",
+				},
+				AlwaysRun: true,
+				Run:       runRLPxTest("eth74-test"),
+			},
+		},
+	}
+
+	eth76 := hivesim.Suite{
+		Name:        "eth76",
+		Description: "This suite tests eth/76 (EIP-8518) exchange of EIP-8288 proof wrappers.",
+		Tests: []hivesim.AnyTest{
+			hivesim.ClientTestSpec{
+				Role: "eth1",
+				Name: "client launch",
+				Description: `This test launches the client on a chain with EIP-8288 and Amsterdam active
+and runs the test tool. The client must aggregate its mempool to offer eth/76.
+Results from the test tool are reported as individual sub-tests.`,
+				Parameters: loadChainConfig(eip8512ChainDir),
+				Files: map[string]string{
+					"genesis.json": eip8512ChainDir + "/genesis.json",
+				},
+				AlwaysRun: true,
+				Run:       runRLPxTest("eth76-test"),
+			},
+			hivesim.ClientTestSpec{
+				Role: "eth1",
+				Name: "client launch without EIP-8288",
+				Description: `This test launches the client on the standard test chain, where it need not
+offer eth/76, and checks that the test tool skips rather than fails.`,
+				Parameters: forkenv,
+				Files: map[string]string{
+					"genesis.json": testChainDir + "/genesis.json",
+					"chain.rlp":    testChainDir + "/chain.rlp",
+				},
+				AlwaysRun: true,
+				Run:       runRLPxTest("eth76-test"),
+			},
+		},
+	}
+
+	hivesim.MustRun(hivesim.New(), discv4, discv5, eth, snap, snap2, eth75, eth74, eth76)
 }
 
 // The EIP-8288 test chain: a genesis with EIP-8288 active and one block built on it. Its
 // fork environment sets HIVE_EIP8288_TIMESTAMP, which the pre-fork test moves to 2100.
 const (
 	eip8288ChainDir         = testChainDir + "/eip8288"
+	eip8512ChainDir         = testChainDir + "/eip8512"
 	eip8288PreForkTimestamp = "4102444800"
 )
 
