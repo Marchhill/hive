@@ -167,6 +167,19 @@ Results from the test tool are reported as individual sub-tests.`,
 			},
 			hivesim.ClientTestSpec{
 				Role: "eth1",
+				Name: "client launch before EIP-8288",
+				Description: `This test launches the client on the same chain with EIP-8288 scheduled in 2100,
+so that every block the test tool has it build predates the fork. A client may negotiate
+eth/74 before the fork and must then answer with an empty entry for every block.`,
+				Parameters: loadChainConfig(eip8512ChainDir).Set("HIVE_EIP8288_TIMESTAMP", eip8288PreForkTimestamp),
+				Files: map[string]string{
+					"genesis.json": eip8512ChainDir + "/genesis.json",
+				},
+				AlwaysRun: true,
+				Run:       runRLPxTest("eth74-test"),
+			},
+			hivesim.ClientTestSpec{
+				Role: "eth1",
 				Name: "client launch without EIP-8288",
 				Description: `This test launches the client on the standard test chain, where it need not
 offer eth/74, and checks that the test tool skips rather than fails. Only the status
