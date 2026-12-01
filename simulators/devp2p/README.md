@@ -11,8 +11,10 @@ You can select individual suites using hive's `--sim.limit` flag:
 
     hive --sim devp2p --sim.limit eth
 
-The `eth75` suite tests EIP-8437 propagation of EIP-8288 proof wrappers. It starts the
-client on the EIP-8288 test chain in go-ethereum's `cmd/devp2p/internal/ethtest/testdata/eip8288`,
-whose fork environment sets `HIVE_EIP8288_TIMESTAMP`, and once more with that fork scheduled
-in the future. Clients map `HIVE_EIP8288_AGGREGATION_PROBABILITY`, the chance that the node
-aggregates a given transaction-hash bucket, where they implement mempool aggregation.
+The `eth74` and `eth75` suites test EIP-8512 exchange of EIP-8288 dependency proofs and
+EIP-8437 propagation of proof wrappers. Each starts the client on the chain in go-ethereum's
+`cmd/devp2p/internal/ethtest/testdata/eip8512`, whose fork environment sets
+`HIVE_EIP8288_TIMESTAMP` and `HIVE_AMSTERDAM_TIMESTAMP`, and once more on the standard test
+chain, where the client need not offer either version. The `eth75` suite also sets
+`HIVE_EIP8288_AGGREGATION=mempool`, which clients map to aggregating their mempool into proof
+wrappers, as a node that does not aggregate does not offer eth/75.

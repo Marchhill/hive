@@ -94,11 +94,13 @@ def txpool_config:
   end
 ;
 
+# HIVE_EIP8288_AGGREGATION is where the node aggregates EIP-8288 dependency proofs:
+# "builder" for its own blocks only, or "mempool", which also offers eth/75 (EIP-8437).
 def eip8288_config:
-  if env.HIVE_EIP8288_AGGREGATION_PROBABILITY != null then
+  if env.HIVE_EIP8288_AGGREGATION != null then
     {
-      "TxPool": {
-        "AggregationProbability": (env.HIVE_EIP8288_AGGREGATION_PROBABILITY | tonumber)
+      "Blocks": {
+        "DependencyProofAggregation": ({"none": "None", "builder": "BuilderOnly", "mempool": "Mempool"}[env.HIVE_EIP8288_AGGREGATION])
       }
     }
   else

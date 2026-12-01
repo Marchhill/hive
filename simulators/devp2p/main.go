@@ -169,14 +169,15 @@ Results from the test tool are reported as individual sub-tests.`,
 				Role: "eth1",
 				Name: "client launch without EIP-8288",
 				Description: `This test launches the client on the standard test chain, where it need not
-offer eth/74, and checks that the test tool skips rather than fails.`,
+offer eth/74, and checks that the test tool skips rather than fails. Only the status
+test runs, as every other test would skip the same way.`,
 				Parameters: forkenv,
 				Files: map[string]string{
 					"genesis.json": testChainDir + "/genesis.json",
 					"chain.rlp":    testChainDir + "/chain.rlp",
 				},
 				AlwaysRun: true,
-				Run:       runRLPxTest("eth74-test"),
+				Run:       runRLPxTestMatching("eth74-test", "^Eth74Status$"),
 			},
 		},
 	}
@@ -191,7 +192,7 @@ offer eth/74, and checks that the test tool skips rather than fails.`,
 				Description: `This test launches the client on a chain with EIP-8288 and Amsterdam active
 and runs the test tool. The client must aggregate its mempool to offer eth/75.
 Results from the test tool are reported as individual sub-tests.`,
-				Parameters: loadChainConfig(eip8512ChainDir),
+				Parameters: loadChainConfig(eip8512ChainDir).Set("HIVE_EIP8288_AGGREGATION", "mempool"),
 				Files: map[string]string{
 					"genesis.json": eip8512ChainDir + "/genesis.json",
 				},
@@ -202,14 +203,15 @@ Results from the test tool are reported as individual sub-tests.`,
 				Role: "eth1",
 				Name: "client launch without EIP-8288",
 				Description: `This test launches the client on the standard test chain, where it need not
-offer eth/75, and checks that the test tool skips rather than fails.`,
+offer eth/75, and checks that the test tool skips rather than fails. Only the status
+test runs, as every other test would skip the same way.`,
 				Parameters: forkenv,
 				Files: map[string]string{
 					"genesis.json": testChainDir + "/genesis.json",
 					"chain.rlp":    testChainDir + "/chain.rlp",
 				},
 				AlwaysRun: true,
-				Run:       runRLPxTest("eth75-test"),
+				Run:       runRLPxTestMatching("eth75-test", "^Eth75Status$"),
 			},
 		},
 	}
@@ -283,12 +285,20 @@ func runSnapTest(t *hivesim.T, c *hivesim.Client) {
 
 // runRLPxTest returns a test running the given rlpx subcommand of the test tool.
 func runRLPxTest(command string) func(*hivesim.T, *hivesim.Client) {
+	return runRLPxTestMatching(command, "")
+}
+
+// runRLPxTestMatching is runRLPxTest restricted to the tests matching the given pattern,
+// or to those matching hive's test pattern if it is empty.
+func runRLPxTestMatching(command, pattern string) func(*hivesim.T, *hivesim.Client) {
 	return func(t *hivesim.T, c *hivesim.Client) {
 		enode, err := c.EnodeURL()
 		if err != nil {
 			t.Fatal(err)
 		}
-		_, pattern := t.Sim.TestPattern()
+		if pattern == "" {
+			_, pattern = t.Sim.TestPattern()
+		}
 		cmd := exec.Command("./devp2p", "rlpx", command,
 			"--tap",
 			"--run", pattern,
