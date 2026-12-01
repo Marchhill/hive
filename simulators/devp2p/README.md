@@ -20,3 +20,9 @@ that chain with `HIVE_EIP8288_TIMESTAMP` moved to 2100, so that every block it s
 the fork. The `eth75` suite also sets
 `HIVE_EIP8288_AGGREGATION=mempool`, which clients map to aggregating their mempool into proof
 wrappers, as a node that does not aggregate does not offer eth/75.
+
+These suites live in go-ethereum's `devp2p` tool. Until they land there, build the simulator
+from the fork that has them:
+
+    hive --sim devp2p --sim.buildarg geth_repo=https://github.com/Marchhill/go-ethereum.git \
+        --sim.buildarg geth_branch=test/eip8288-claims-eth76
